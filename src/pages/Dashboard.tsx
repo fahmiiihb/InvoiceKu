@@ -37,6 +37,7 @@ function Dashboard() {
   const [namaKlien, setNamaKlien] = useState('')
   const [jumlah, setJumlah] = useState('')
   const [showForm, setShowForm] = useState(false)
+  const [nextId, setNextId] = useState(4)
 
   function tambahInvoice() {
     if (!namaKlien || !jumlah) {
@@ -44,18 +45,34 @@ function Dashboard() {
     }
 
     const baru: Invoice = {
-      id: invoices.length + 1,
+      id: nextId,
       client: namaKlien,
       amount: Number(jumlah),
       status: 'yellow',
       statusLabel: 'Menunggu',
     }
     setInvoices([...invoices, baru])
+    setNextId(nextId + 1)
 
     // reset form
     setNamaKlien('')
     setJumlah('')
     setShowForm(false)
+  }
+
+  function ubahStatus(id: number) {
+    setInvoices(
+      invoices.map((invoice) => {
+        if (invoice.id === id) {
+          return { ...invoice, status: 'green', statusLabel: 'Lunas' }
+        }
+        return invoice
+      })
+    )
+  }
+
+  function hapusInvoice(id: number) {
+    setInvoices(invoices.filter((invoice) => invoice.id !== id))
   }
 
   return (
@@ -69,7 +86,7 @@ function Dashboard() {
           {showForm ? 'Batal' : '+ Tambah Invoice'}
         </button>
       </div>
-      
+
       {/* Form Tambah Invoice */}
       {showForm && (
         <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4 flex gap-3 items-end">
@@ -83,8 +100,8 @@ function Dashboard() {
               className="border border-gray-500 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
-          <div className='flex flex-col gap-1'>
-            <label className='text-xs text-gray-500'>Jumlah (Rp)</label>
+          <div className="flex flex-col gap-1">
+            <label className="text-xs text-gray-500">Jumlah (Rp)</label>
             <input
               type="number"
               value={jumlah}
@@ -116,6 +133,9 @@ function Dashboard() {
               <th className="text-left px-4 py-3 text-gray-600 font-medium text-base">
                 Status
               </th>
+              <th className="text-left px-4 py-3 text-gray-600 font-medium text-base">
+                Aksi
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -128,8 +148,19 @@ function Dashboard() {
                 <td className="px-4 py-3">
                   {invoice.amount.toLocaleString('id-ID')}
                 </td>
-                <td className="px-4 py-3">
+                <td
+                  className="px-4 py-3 hover:cursor-pointer"
+                  onClick={() => ubahStatus(invoice.id)}
+                >
                   <Badge label={invoice.statusLabel} color={invoice.status} />
+                </td>
+                <td>
+                  <button
+                    className="px-4 py-1 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm"
+                    onClick={() => hapusInvoice(invoice.id)}
+                  >
+                    Hapus
+                  </button>
                 </td>
               </tr>
             ))}

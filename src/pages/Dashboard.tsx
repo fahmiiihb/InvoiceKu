@@ -38,6 +38,7 @@ function Dashboard() {
   const [jumlah, setJumlah] = useState('')
   const [showForm, setShowForm] = useState(false)
   const [nextId, setNextId] = useState(4)
+  const [activeBadgeId, setActiveBadgeId] = useState<number | null>(null)
 
   function tambahInvoice() {
     if (!namaKlien || !jumlah) {
@@ -60,15 +61,20 @@ function Dashboard() {
     setShowForm(false)
   }
 
-  function ubahStatus(id: number) {
+  function ubahStatus(
+    id: number,
+    status: 'green' | 'red' | 'yellow',
+    statusLabel: string
+  ) {
     setInvoices(
       invoices.map((invoice) => {
         if (invoice.id === id) {
-          return { ...invoice, status: 'green', statusLabel: 'Lunas' }
+          return { ...invoice, status, statusLabel }
         }
         return invoice
       })
     )
+    setActiveBadgeId(null)
   }
 
   function hapusInvoice(id: number) {
@@ -120,11 +126,11 @@ function Dashboard() {
       )}
 
       {/* Tabel Invoice */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-xl border border-gray-200 ">
         <table className="w-full text-sm">
           <thead className="bg-gray-50 border-b border-gray-200">
             <tr>
-              <th className="text-left px-4 py-3 text-gray-600 font-medium text-base">
+              <th className="text-left px-4 py-3 text-gray-600 font-medium rounded-tl-xl">
                 Klien
               </th>
               <th className="text-left px-4 py-3 text-gray-600 font-medium text-base">
@@ -133,7 +139,7 @@ function Dashboard() {
               <th className="text-left px-4 py-3 text-gray-600 font-medium text-base">
                 Status
               </th>
-              <th className="text-left px-4 py-3 text-gray-600 font-medium text-base">
+              <th className="text-left px-4 py-3 text-gray-600 font-medium rounded-tr-xl">
                 Aksi
               </th>
             </tr>
@@ -149,12 +155,45 @@ function Dashboard() {
                   {invoice.amount.toLocaleString('id-ID')}
                 </td>
                 <td
-                  className="px-4 py-3 hover:cursor-pointer"
-                  onClick={() => ubahStatus(invoice.id)}
+                  className="px-4 py-3 cursor-pointer relative"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setActiveBadgeId(
+                      activeBadgeId === invoice.id ? null : invoice.id
+                    )
+                  }}
                 >
                   <Badge label={invoice.statusLabel} color={invoice.status} />
+                  {activeBadgeId === invoice.id && (
+                    <div className="absolute bg-white border border-gray-200 rounded-lg shadow-md p-3 flex flex-col gap-3 mt-1 z-10">
+                      <div
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          ubahStatus(invoice.id, 'green', 'Lunas')
+                        }}
+                      >
+                        <Badge label="Lunas" color="green" />
+                      </div>
+                      <div
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          ubahStatus(invoice.id, 'red', 'Terlambat')
+                        }}
+                      >
+                        <Badge label="Terlambat" color="red" />
+                      </div>
+                      <div
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          ubahStatus(invoice.id, 'yellow', 'Menunggu')
+                        }}
+                      >
+                        <Badge label="Menunggu" color="yellow" />
+                      </div>
+                    </div>
+                  )}
                 </td>
-                <td>
+                <td className="rounded-tl-xl">
                   <button
                     className="px-4 py-1 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm"
                     onClick={() => hapusInvoice(invoice.id)}

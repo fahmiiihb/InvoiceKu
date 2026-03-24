@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import Badge from '../components/Badge'
+import InvoiceForm from '../components/InvoiceForm'
+import InvoiceTable from '../components/InvoiceTable'
 
 interface Invoice {
   id: number
@@ -34,30 +35,21 @@ function Dashboard() {
     },
   ])
 
-  const [namaKlien, setNamaKlien] = useState('')
-  const [jumlah, setJumlah] = useState('')
   const [showForm, setShowForm] = useState(false)
   const [nextId, setNextId] = useState(4)
-  const [activeBadgeId, setActiveBadgeId] = useState<number | null>(null)
 
-  function tambahInvoice() {
-    if (!namaKlien || !jumlah) {
-      return
-    }
-
-    const baru: Invoice = {
-      id: nextId,
-      client: namaKlien,
-      amount: Number(jumlah),
-      status: 'yellow',
-      statusLabel: 'Menunggu',
-    }
-    setInvoices([...invoices, baru])
+  function tambahInvoice(namaKlien: string, jumlah: string) {
+    setInvoices([
+      ...invoices,
+      {
+        id: nextId,
+        client: namaKlien,
+        amount: Number(jumlah),
+        status: 'yellow',
+        statusLabel: 'Menunggu',
+      },
+    ])
     setNextId(nextId + 1)
-
-    // reset form
-    setNamaKlien('')
-    setJumlah('')
     setShowForm(false)
   }
 
@@ -67,14 +59,10 @@ function Dashboard() {
     statusLabel: string
   ) {
     setInvoices(
-      invoices.map((invoice) => {
-        if (invoice.id === id) {
-          return { ...invoice, status, statusLabel }
-        }
-        return invoice
-      })
+      invoices.map((invoice) =>
+        invoice.id === id ? { ...invoice, status, statusLabel } : invoice
+      )
     )
-    setActiveBadgeId(null)
   }
 
   function hapusInvoice(id: number) {
@@ -95,117 +83,18 @@ function Dashboard() {
 
       {/* Form Tambah Invoice */}
       {showForm && (
-        <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4 flex gap-3 items-end">
-          <div className="flex flex-col gap-1">
-            <label className="text-xs text-gray-500">Nama Klien</label>
-            <input
-              type="text"
-              value={namaKlien}
-              onChange={(e) => setNamaKlien(e.target.value)}
-              placeholder="contoh: PT Maju Bersama"
-              className="border border-gray-500 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-          <div className="flex flex-col gap-1">
-            <label className="text-xs text-gray-500">Jumlah (Rp)</label>
-            <input
-              type="number"
-              value={jumlah}
-              onChange={(e) => setJumlah(e.target.value)}
-              placeholder="contoh:1500000"
-              className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-          <button
-            onClick={tambahInvoice}
-            className="px-4 py-2 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700"
-          >
-            Simpan
-          </button>
-        </div>
+        <InvoiceForm
+          onTambah={tambahInvoice}
+          onBatal={() => setShowForm(false)}
+        />
       )}
 
       {/* Tabel Invoice */}
-      <div className="bg-white rounded-xl border border-gray-200 ">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 border-b border-gray-200">
-            <tr>
-              <th className="text-left px-4 py-3 text-gray-600 font-medium rounded-tl-xl">
-                Klien
-              </th>
-              <th className="text-left px-4 py-3 text-gray-600 font-medium text-base">
-                Jumlah
-              </th>
-              <th className="text-left px-4 py-3 text-gray-600 font-medium text-base">
-                Status
-              </th>
-              <th className="text-left px-4 py-3 text-gray-600 font-medium rounded-tr-xl">
-                Aksi
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {invoices.map((invoice) => (
-              <tr
-                key={invoice.id}
-                className="border-b border-gray-100 last:border-0"
-              >
-                <td className="px-4 py-3">{invoice.client}</td>
-                <td className="px-4 py-3">
-                  {invoice.amount.toLocaleString('id-ID')}
-                </td>
-                <td
-                  className="px-4 py-3 cursor-pointer relative"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    setActiveBadgeId(
-                      activeBadgeId === invoice.id ? null : invoice.id
-                    )
-                  }}
-                >
-                  <Badge label={invoice.statusLabel} color={invoice.status} />
-                  {activeBadgeId === invoice.id && (
-                    <div className="absolute bg-white border border-gray-200 rounded-lg shadow-md p-3 flex flex-col gap-3 mt-1 z-10">
-                      <div
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          ubahStatus(invoice.id, 'green', 'Lunas')
-                        }}
-                      >
-                        <Badge label="Lunas" color="green" />
-                      </div>
-                      <div
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          ubahStatus(invoice.id, 'red', 'Terlambat')
-                        }}
-                      >
-                        <Badge label="Terlambat" color="red" />
-                      </div>
-                      <div
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          ubahStatus(invoice.id, 'yellow', 'Menunggu')
-                        }}
-                      >
-                        <Badge label="Menunggu" color="yellow" />
-                      </div>
-                    </div>
-                  )}
-                </td>
-                <td className="rounded-tl-xl">
-                  <button
-                    className="px-4 py-1 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm"
-                    onClick={() => hapusInvoice(invoice.id)}
-                  >
-                    Hapus
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <InvoiceTable
+        invoices={invoices}
+        onHapus={hapusInvoice}
+        onUbahStatus={ubahStatus}
+      />
     </div>
   )
 }

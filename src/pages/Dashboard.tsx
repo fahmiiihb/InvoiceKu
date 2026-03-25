@@ -1,14 +1,8 @@
 import { useState } from 'react'
 import InvoiceForm from '../components/InvoiceForm'
 import InvoiceTable from '../components/InvoiceTable'
+import type { Invoice } from '../types'
 
-interface Invoice {
-  id: number
-  client: string
-  amount: number
-  status: 'green' | 'yellow' | 'red'
-  statusLabel: string
-}
 
 function Dashboard() {
   const [invoices, setInvoices] = useState<Invoice[]>([

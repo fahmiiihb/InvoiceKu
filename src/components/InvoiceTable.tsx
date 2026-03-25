@@ -2,7 +2,7 @@ import { useState } from 'react'
 import Badge from './Badge'
 
 interface Invoice {
-  id: number
+  id: string
   client: string
   amount: number
   status:  'green' | 'yellow' | 'red'
@@ -12,15 +12,15 @@ interface Invoice {
 interface InvoiceTableProps {
   invoices: Invoice[]
   onUbahStatus: (
-    id: number,
+    id: string,
     status:  | 'green' | 'yellow' | 'red',
     statusLabel: string
   ) => void
-  onHapus: (id: number) => void
+  onHapus: (id: string) => void
 }
 
 function InvoiceTable({ invoices, onUbahStatus, onHapus }: InvoiceTableProps) {
-  const [activeBadgeId, setActiveBadgeId] = useState<number | null>(null)
+  const [activeBadgeId, setActiveBadgeId] = useState<string | null>(null)
 
   return (
     <div className="bg-white rounded-xl border border-gray-200 ">

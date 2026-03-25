@@ -1,66 +1,95 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import InvoiceForm from '../components/InvoiceForm'
 import InvoiceTable from '../components/InvoiceTable'
 import type { Invoice } from '../types'
-
+import { supabase } from '../lib/supabase'
 
 function Dashboard() {
-  const [invoices, setInvoices] = useState<Invoice[]>([
-    {
-      id: 1,
-      client: 'PT Maju Bersama',
-      amount: 3500000,
-      status: 'green',
-      statusLabel: 'Lunas',
-    },
-    {
-      id: 2,
-      client: 'Toko Sinar Jaya',
-      amount: 1000000,
-      status: 'yellow',
-      statusLabel: 'Menunggu',
-    },
-    {
-      id: 3,
-      client: 'CV Berkah Abadi',
-      amount: 2100000,
-      status: 'red',
-      statusLabel: 'Terlambat',
-    },
-  ])
-
+  const [invoices, setInvoices] = useState<Invoice[]>([])
   const [showForm, setShowForm] = useState(false)
-  const [nextId, setNextId] = useState(4)
+  const [loading, setLoading] = useState(true)
 
-  function tambahInvoice(namaKlien: string, jumlah: string) {
-    setInvoices([
-      ...invoices,
-      {
-        id: nextId,
-        client: namaKlien,
-        amount: Number(jumlah),
-        status: 'yellow',
-        statusLabel: 'Menunggu',
-      },
-    ])
-    setNextId(nextId + 1)
-    setShowForm(false)
+  // fetch data dari Supabase saat pertama kali halaman dibuka
+
+  
+
+  useEffect(() => {
+    async function fetchInvoices() {
+        setLoading(true)
+
+        const { data, error } = await supabase
+          .from('invoices')
+          .select('*')
+          .order('created_at', { ascending: false })
+    
+        if (error) {
+          console.error('Error:', error)
+        } else {
+          setInvoices(
+            data.map((item) => ({
+              id: item.id,
+              client: item.client,
+              amount: item.amount,
+              status: item.status,
+              statusLabel: item.status_label,
+            }))
+          )
+        }
+        setLoading(false)
+      }
+      fetchInvoices()
+  }, [])
+
+  async function tambahInvoice(namaKlien: string, jumlah: string) {
+    const { data,error } = await supabase.from('invoices').insert({
+      client: namaKlien,
+      amount: Number(jumlah),
+      status: 'yellow',
+      status_label: 'Menunggu',
+    })
+    .select()
+    .single()
+
+
+    if (error) {
+      console.error('Error:', error)
+    } else {
+      setInvoices([{
+        id : data.id,
+        client : data.client,
+        amount : data.amount,
+        status : data.status,
+        statusLabel : data.status_label,
+
+      }, ...invoices]) 
+      setShowForm(false)
+    }
   }
 
-  function ubahStatus(
-    id: number,
+  async function ubahStatus(
+    id: string,
     status: 'green' | 'red' | 'yellow',
     statusLabel: string
   ) {
-    setInvoices(
-      invoices.map((invoice) =>
-        invoice.id === id ? { ...invoice, status, statusLabel } : invoice
-      )
-    )
+    const { error } = await supabase
+      .from('invoices')
+      .update({ status, status_label: statusLabel })
+      .eq('id', id)
+
+    if (error) {
+      console.error('Error', error)
+    } else {
+      setInvoices(invoices.map((invoice) => invoice.id === id ? {...invoice, status, statusLabel} : invoice))
+    }
   }
 
-  function hapusInvoice(id: number) {
-    setInvoices(invoices.filter((invoice) => invoice.id !== id))
+  async function hapusInvoice(id: string) {
+    const { error } = await supabase.from('invoices').delete().eq('id', id)
+    if (error) {
+      console.error('Error:', error)
+    } else {
+        setInvoices(invoices.filter((invoice) => invoice.id !== id))
+    }
   }
 
   return (
@@ -83,12 +112,17 @@ function Dashboard() {
         />
       )}
 
+      {loading ? (
+        <div className="text-center py-12 text-gray-400">Memuat Data...</div>
+      ) : (
+        <InvoiceTable
+          invoices={invoices}
+          onHapus={hapusInvoice}
+          onUbahStatus={ubahStatus}
+        />
+      )}
+
       {/* Tabel Invoice */}
-      <InvoiceTable
-        invoices={invoices}
-        onHapus={hapusInvoice}
-        onUbahStatus={ubahStatus}
-      />
     </div>
   )
 }

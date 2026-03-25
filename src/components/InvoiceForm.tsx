@@ -50,7 +50,7 @@ function InvoiceForm({ onTambah, onBatal }: invoiceFormProps) {
         onClick={onBatal}
         className="px-4 py-2 bg-gray-100 text-gray-600 text-sm rounded-lg hover:bg-gray-200 "
       >
-        Batak
+        Batal
       </button>
     </div>
   )

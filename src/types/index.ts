@@ -1,7 +1,7 @@
 export type InvoiceStatus = 'green' | 'yellow' | 'red'
 
 export interface Invoice{
-    id : number
+    id : string
     client : string
     amount : number
     status : InvoiceStatus

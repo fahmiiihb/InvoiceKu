@@ -4,6 +4,7 @@ import Dashboard from './pages/Dashboard'
 import Clients from './pages/Clients'
 import Payments from './pages/Payments'
 import InvoicePages from './pages/InvoicePages'
+import Login from './pages/Login'
 
 function App() {
   return (
@@ -12,11 +13,11 @@ function App() {
         <Sidebar />
         <main className="flex-1 overflow-auto">
           <Routes>
-            <Route path='/' element={<Dashboard/>}/>
-            <Route path='/clients' element={<Clients/>}/>
-            <Route path='/payments' element={<Payments/>}/>
-            <Route path='/invoice' element={<InvoicePages/>}/>
-
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/clients" element={<Clients />} />
+            <Route path="/payments" element={<Payments />} />
+            <Route path="/invoice" element={<InvoicePages />} />
+            <Route path="/login" element={<Login />} />
           </Routes>
         </main>
       </div>

@@ -11,8 +11,6 @@ function Dashboard() {
 
   // fetch data dari Supabase saat pertama kali halaman dibuka
 
-  
-
   useEffect(() => {
     async function fetchInvoices() {
         setLoading(true)
@@ -41,11 +39,13 @@ function Dashboard() {
   }, [])
 
   async function tambahInvoice(namaKlien: string, jumlah: string) {
+    const {data:{user}} = await supabase.auth.getUser()
     const { data,error } = await supabase.from('invoices').insert({
       client: namaKlien,
       amount: Number(jumlah),
       status: 'yellow',
       status_label: 'Menunggu',
+      user_id : user?.id,
     })
     .select()
     .single()
